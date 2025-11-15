@@ -1,0 +1,2 @@
+streamlit>=1.30
+pyarrow>=15; python_version<'3.14'
