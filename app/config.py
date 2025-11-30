@@ -16,11 +16,13 @@ POSITIVE_KEYWORDS = {
     "tuyet voi", "tuyệt vời", "tot", "tốt", "hay lam", "hay lắm",
 }
 NEGATIVE_KEYWORDS = {
-    "te", "tệ", "toi", "tồi", "chan", "chán", "ghet", "ghét", "met", "mệt",
-    "buon", "buồn", "that bai", "thất bại", "do", "dở", "qua te", "quá tệ",
+    "te", "tệ", "chan", "chán", "ghet", "ghét", "met", "mệt",
+    "buon", "buồn", "that bai", "thất bại", "do", "dở", "qua te", "quá tệ", "ko thik", "không thích",
+    "toi te", "tồi tệ", "rat te", "rất tệ",
 }
 NEUTRAL_KEYWORDS = {
-    "binh thuong", "bình thường", "khong chac", "không chắc", "di hoc", "đi học", "binh an",
+    "binh thuong", "bình thường", "khong chac", "không chắc", "khong biet", "không biết", 
+    "di hoc", "đi học", "binh an", "chac chan", "chắc chắn",
 }
 
 # Ensure folders exist when module loads to avoid runtime surprises.

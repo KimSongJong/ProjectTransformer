@@ -22,9 +22,10 @@ class ClassificationResult:
 class SentimentService:
     def __init__(self, preprocessor: Callable[[str], str] | None = None, db_path: Path | None = None) -> None:
         self.preprocess = preprocessor or build_preprocessor()
-        self._positive_ascii = {strip_accents(keyword) for keyword in config.POSITIVE_KEYWORDS}
-        self._negative_ascii = {strip_accents(keyword) for keyword in config.NEGATIVE_KEYWORDS}
-        self._neutral_ascii = {strip_accents(keyword) for keyword in config.NEUTRAL_KEYWORDS}
+        # Sort by length descending to prioritize longer phrases
+        self._positive_ascii = sorted([strip_accents(kw) for kw in config.POSITIVE_KEYWORDS], key=len, reverse=True)
+        self._negative_ascii = sorted([strip_accents(kw) for kw in config.NEGATIVE_KEYWORDS], key=len, reverse=True)
+        self._neutral_ascii = sorted([strip_accents(kw) for kw in config.NEUTRAL_KEYWORDS], key=len, reverse=True)
         self.db_path = db_path or config.DB_PATH
         init_db(self.db_path)
 

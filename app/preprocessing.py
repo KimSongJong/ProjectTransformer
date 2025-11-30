@@ -25,12 +25,15 @@ _NORMALIZE_MAP = {
     "buồn": "buồn",
     "toi": "tôi",
     "tôi": "tôi",
+    "ko": "không",
     "khong": "không",
     "không": "không",
     "tot": "tốt",
     "tốt": "tốt",
     "tuyet": "tuyệt",
     "tuyệt": "tuyệt",
+    "cam on": "cảm ơn",
+    "thik": "thích",
 }
 
 MULTI_SPACE_RE = re.compile(r"\s+")

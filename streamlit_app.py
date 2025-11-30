@@ -18,6 +18,11 @@ def render_history():
         st.caption("Chưa có dữ liệu.")
         return
     st.dataframe(history, use_container_width=True, hide_index=True)
+    if st.button("🗑️ Xóa toàn bộ lịch sử", type="secondary"):
+        from app.storage import clear_all_sentiments
+        clear_all_sentiments()
+        st.success("Đã xóa toàn bộ lịch sử!")
+        st.rerun()
 
 
 def render_form():
@@ -43,7 +48,7 @@ def main():
     st.set_page_config(page_title="Vietnamese Sentiment", page_icon="🇻🇳")
     st.title("Phân loại cảm xúc tiếng Việt")
     st.write(
-        "Ứng dụng demo dùng Transformer pre-trained (DistilBERT) để phân loại cảm xúc POSITIVE/NEUTRAL/NEGATIVE."
+        "Ứng dụng demo dùng Transformer pre-trained để phân loại cảm xúc POSITIVE/NEUTRAL/NEGATIVE."
     )
     render_form()
     render_history()
