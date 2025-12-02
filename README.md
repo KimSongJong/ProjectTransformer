@@ -30,14 +30,13 @@ Tùy chọn: `pip install underthesea` nếu muốn tokenization tiếng Việt 
 ```powershell
 .venv\Scripts\python.exe -m pytest
 ```
-Kết quả mong đợi: `tests/test_accuracy.py` pass với độ chính xác >= 0.65 (được in trong thông báo nếu fail). Chạy test trước khi quay video hoặc bàn giao.
-
+Kết quả mong đợi: `tests/test_accuracy.py` pass với độ chính xác >= 0.65 (được in trong thông báo nếu fail).
 ## 5. Khởi động ứng dụng Streamlit
 ```powershell
 .venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 - Streamlit mặc định mở `http://localhost:8501`. Khi cần headless (ví dụ trên server): thêm `--server.headless true --server.port 8765`.
-- Giao diện cung cấp: ô nhập tối đa 120 ký tự, nút "Phân loại cảm xúc", thông báo lỗi nếu input quá ngắn/dài, kết quả nhãn + độ tin cậy thô, bảng lịch sử 50 bản ghi gần nhất.
+- Giao diện cung cấp: ô nhập tối đa 50 ký tự, nút "Phân loại cảm xúc", thông báo lỗi nếu input quá ngắn/dài, kết quả nhãn + độ tin cậy thô, bảng lịch sử 50 bản ghi gần nhất.
 - Lịch sử được lưu tại `data/sentiments.db`; có thể sao lưu file này để báo cáo.
 
 ## 6. Bộ test case yêu cầu đề bài
@@ -56,16 +55,7 @@ Kết quả mong đợi: `tests/test_accuracy.py` pass với độ chính xác >
 | Cảm ơn bạn rất nhiều | POSITIVE |
 | Mệt mỏi quá hôm nay | NEGATIVE |
 
-## 7. Sản phẩm bàn giao theo yêu cầu đề bài
-| STT | Sản phẩm | Định dạng | Cách thực hiện trong repo |
-| --- | --- | --- | --- |
-| 1 | Ứng dụng chạy được | Web/Streamlit | Chạy lệnh ở mục 5, đảm bảo không lỗi trên Python 3.13 |
-| 2 | Mã nguồn | Thư mục dự án + README | Cấu trúc thư mục `app/`, `tests/`, `streamlit_app.py`, `requirements*.txt` được mô tả ở README này |
-| 3 | Báo cáo đồ án | PDF | Viết theo mẫu tiểu luận, trích nội dung từ README + kết quả test + ảnh chụp UI |
-| 4 | Video demo | MP4 (1-2 phút) | Quay màn hình khi chạy Streamlit: nhập vài câu, xem lịch sử, mô tả nhanh cấu trúc |
-| 5 | Bộ test case | Phụ lục báo cáo | Trình bày bảng ở mục 6 và đính kèm kết quả pytest |
-
-## 8. Tham khảo
+## 7. Tham khảo
 1. [Hugging Face Transformers](https://huggingface.co/docs/transformers/index)
 2. [VinAI PhoBERT](https://huggingface.co/VinAI/phobert-base-v2)
 3. [Underthesea Documentation](https://underthesea.readthedocs.io/en/latest/)

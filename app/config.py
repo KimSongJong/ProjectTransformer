@@ -9,7 +9,7 @@ DB_PATH = DATA_DIR / "sentiments.db"
 MODEL_NAME = "distilbert-base-multilingual-cased"
 HISTORY_LIMIT = 50
 MIN_TEXT_LEN = 5
-MAX_TEXT_LEN = 120
+MAX_TEXT_LEN = 50
 NEUTRAL_SCORE_THRESHOLD = 0.55
 POSITIVE_KEYWORDS = {
     "tuyet", "tuyệt", "hay", "vui", "rat vui", "rất vui", "cam on", "cảm ơn",

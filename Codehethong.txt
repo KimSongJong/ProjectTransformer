@@ -1,0 +1,346 @@
+    1/ Code của sequence
+
+sequenceDiagram
+    autonumber
+    
+    actor User as 👤 Người dùng
+    participant UI as 🖥️ Streamlit UI
+    participant Pre as 📝 Preprocessor
+    participant Model as 🤖 AI Model
+    participant Rules as 📋 Rules
+    participant DB as 💾 SQLite DB
+    
+    Note over User,DB: 🚀 KHỞI ĐỘNG
+    
+    UI->>Model: Load DistilBERT pipeline
+    Model-->>UI: ✅ Model ready
+    UI->>DB: CREATE TABLE sentiments
+    DB-->>UI: ✅ DB ready
+    
+    Note over User,DB: 📝 PHÂN LOẠI CẢM XÚC
+    
+    User->>UI: Nhập: "Hôm nay tôi rất vui"
+    
+    alt Độ dài < 5 hoặc > 120
+        UI-->>User: ⚠️ Lỗi: Độ dài không hợp lệ
+    else Độ dài OK (5-120)
+        UI->>UI: Hiển thị spinner
+        
+        UI->>Pre: preprocess_text(text)
+        activate Pre
+        Pre->>Pre: Lowercase → Remove chars → Replace abbr
+        Note right of Pre: "Hôm nay..." → "hôm nay..."
+        Pre-->>UI: normalized_text
+        deactivate Pre
+        
+        UI->>Model: predict(normalized_text)
+        activate Model
+        Model->>Model: Tokenize → BERT(12 layers) → Softmax
+        Note right of Model: Token IDs → Embedding<br/>→ Classification
+        Model-->>UI: POSITIVE, score=0.85
+        deactivate Model
+        
+        alt Score >= 0.5
+            UI->>UI: ✅ Dùng kết quả AI
+        else Score < 0.5
+            UI->>Rules: apply_keyword_rules(text)
+            activate Rules
+            Rules->>Rules: Count POS/NEG keywords
+            Note right of Rules: "vui" → POS count=1
+            
+            alt POS >= 5
+                Rules-->>UI: POSITIVE, 0.8
+            else NEG >= 5
+                Rules-->>UI: NEGATIVE, 0.8
+            else Both < 2
+                Rules-->>UI: NEUTRAL, 0.6
+            end
+            deactivate Rules
+        end
+        
+        UI->>DB: INSERT(text, sentiment, score, timestamp)
+        activate DB
+        Note right of DB: Auto-generate ID
+        DB-->>UI: ✅ Saved (id=123)
+        deactivate DB
+        
+        UI->>DB: SELECT * ... LIMIT 50
+        activate DB
+        DB-->>UI: history_records[]
+        deactivate DB
+        
+        UI->>UI: Render: Nhãn màu + Score + Bảng
+        UI-->>User: 🎉 Hiển thị kết quả
+    end
+    
+    Note over User,DB: 🔄 Sẵn sàng input mới
+
+
+    2/ Code của sơ đồ flowchart
+
+flowchart TD
+    Start([🚀 BẮT ĐẦU])
+    
+    Init[📦 Khởi tạo<br/>Load Model + DB + Config]
+    
+    Wait[⏳ Chờ input]
+    
+    Input[/👤 Nhập câu tiếng Việt/]
+    
+    Check1{📏 Độ dài<br/>5-120?}
+    
+    Error1[❌ Lỗi: Quá ngắn]
+    Error2[❌ Lỗi: Quá dài]
+    
+    Spin[🔄 Đang xử lý...]
+    
+    subgraph Pre["📝 TIỀN XỬ LÝ"]
+        P1[Chữ thường<br/>VD: HÔM NAY → hôm nay]
+        P2[Loại ký tự đặc biệt<br/>VD: vui!!! → vui]
+        P3[Thay viết tắt<br/>VD: ko → không]
+        P4{Có Underthesea?}
+        P5[word_tokenize<br/>hôm_nay, rất, vui]
+        P6[split spaces<br/>hôm, nay, rất, vui]
+        P7[✅ Text chuẩn hóa]
+    end
+    
+    subgraph Model["🤖 MÔ HÌNH AI"]
+        M1[Tokenize → IDs<br/>101, 2345, ...]
+        M2[BERT Encoder<br/>12 layers]
+        M3[Softmax<br/>→ Probabilities]
+        M4[Label + Score<br/>POSITIVE: 0.85]
+    end
+    
+    Check2{🎯 Score<br/>>= 0.5?}
+    
+    UseAI[✅ Dùng AI result]
+    
+    subgraph Rules["📋 LUẬT TỪ KHÓA"]
+        R1[Đếm POS keywords<br/>tốt, hay, vui...]
+        R2[Đếm NEG keywords<br/>tệ, dở, buồn...]
+        R3{POS >= 5?}
+        R4{NEG >= 5?}
+        R5{Both < 2?}
+        R6[→ POSITIVE: 0.8]
+        R7[→ NEGATIVE: 0.8]
+        R8[→ NEUTRAL: 0.6]
+    end
+    
+    Result[🎉 Kết quả<br/>text, sentiment, score]
+    
+    Save[(💾 Lưu SQLite<br/>sentiments table)]
+    
+    Fetch[(📊 Lấy lịch sử<br/>LIMIT 50)]
+    
+    subgraph Show["🖥️ HIỂN THỊ"]
+        S1[Nhãn màu<br/>🟢🟡🔴]
+        S2[Điểm tin cậy<br/>Progress bar]
+        S3[Bảng lịch sử<br/>50 dòng]
+    end
+    
+    End([🏁 KẾT THÚC])
+    
+    Start --> Init --> Wait --> Input --> Check1
+    
+    Check1 -->|< 5| Error1 --> Wait
+    Check1 -->|> 120| Error2 --> Wait
+    Check1 -->|OK| Spin --> Pre
+    
+    P1 --> P2 --> P3 --> P4
+    P4 -->|Có| P5 --> P7
+    P4 -->|Không| P6 --> P7
+    
+    P7 --> Model
+    M1 --> M2 --> M3 --> M4
+    
+    M4 --> Check2
+    Check2 -->|Có| UseAI --> Result
+    Check2 -->|Không| Rules
+    
+    R1 --> R3
+    R2 --> R4
+    R3 -->|Có| R6 --> Result
+    R3 -->|Không| R4
+    R4 -->|Có| R7 --> Result
+    R4 -->|Không| R5
+    R5 -->|Có| R8 --> Result
+    R5 -->|Không| UseAI
+    
+    Result --> Save --> Fetch --> Show
+    Show --> S1 & S2 & S3
+    S1 --> End
+    S2 --> End
+    S3 --> End
+    End -.->|Loop| Wait
+    
+    style Start fill:#4CAF50,stroke:#2E7D32,stroke-width:4px,color:#fff
+    style End fill:#F44336,stroke:#C62828,stroke-width:4px,color:#fff
+    style Init fill:#2196F3,stroke:#1565C0,stroke-width:3px,color:#fff
+    style Wait fill:#9E9E9E,stroke:#424242,stroke-width:2px
+    style Input fill:#03A9F4,stroke:#0277BD,stroke-width:2px
+    style Check1 fill:#FFC107,stroke:#F57C00,stroke-width:2px
+    style Error1 fill:#F44336,stroke:#C62828,stroke-width:2px,color:#fff
+    style Error2 fill:#F44336,stroke:#C62828,stroke-width:2px,color:#fff
+    style Spin fill:#00BCD4,stroke:#006064,stroke-width:2px
+    
+    style Pre fill:#E8F5E9,stroke:#4CAF50,stroke-width:3px
+    style P1 fill:#C8E6C9,stroke:#66BB6A,stroke-width:2px
+    style P2 fill:#C8E6C9,stroke:#66BB6A,stroke-width:2px
+    style P3 fill:#C8E6C9,stroke:#66BB6A,stroke-width:2px
+    style P4 fill:#A5D6A7,stroke:#4CAF50,stroke-width:2px
+    style P5 fill:#81C784,stroke:#388E3C,stroke-width:2px
+    style P6 fill:#81C784,stroke:#388E3C,stroke-width:2px
+    style P7 fill:#66BB6A,stroke:#2E7D32,stroke-width:2px,color:#fff
+    
+    style Model fill:#F3E5F5,stroke:#9C27B0,stroke-width:3px
+    style M1 fill:#E1BEE7,stroke:#AB47BC,stroke-width:2px
+    style M2 fill:#CE93D8,stroke:#8E24AA,stroke-width:2px
+    style M3 fill:#BA68C8,stroke:#7B1FA2,stroke-width:2px
+    style M4 fill:#AB47BC,stroke:#6A1B9A,stroke-width:2px,color:#fff
+    
+    style Check2 fill:#FFE082,stroke:#FFA000,stroke-width:3px
+    style UseAI fill:#4CAF50,stroke:#2E7D32,stroke-width:2px,color:#fff
+    
+    style Rules fill:#FFF3E0,stroke:#FF6F00,stroke-width:3px
+    style R1 fill:#FFE0B2,stroke:#FB8C00,stroke-width:2px
+    style R2 fill:#FFE0B2,stroke:#FB8C00,stroke-width:2px
+    style R3 fill:#FFCC80,stroke:#F57C00,stroke-width:2px
+    style R4 fill:#FFCC80,stroke:#F57C00,stroke-width:2px
+    style R5 fill:#FFCC80,stroke:#F57C00,stroke-width:2px
+    style R6 fill:#4CAF50,stroke:#2E7D32,stroke-width:2px,color:#fff
+    style R7 fill:#F44336,stroke:#C62828,stroke-width:2px,color:#fff
+    style R8 fill:#FFC107,stroke:#F57C00,stroke-width:2px
+    
+    style Result fill:#4CAF50,stroke:#2E7D32,stroke-width:4px,color:#fff
+    style Save fill:#9C27B0,stroke:#6A1B9A,stroke-width:3px,color:#fff
+    style Fetch fill:#9C27B0,stroke:#6A1B9A,stroke-width:3px,color:#fff
+    
+    style Show fill:#E3F2FD,stroke:#1976D2,stroke-width:3px
+    style S1 fill:#BBDEFB,stroke:#1976D2,stroke-width:2px
+    style S2 fill:#90CAF9,stroke:#1565C0,stroke-width:2px
+    style S3 fill:#64B5F6,stroke:#0D47A1,stroke-width:2px
+
+    3/code sơ đồ khối
+graph TB
+    Start([Bắt đầu ứng dụng])
+    
+    subgraph Init["KHỞI TẠO MÔ HÌNH (Chạy một lần duy nhất)"]
+        direction TB
+        I1[Tải PhoBERT/DistilBERT<br/>từ Hugging Face]
+        I2[Tạo Tokenizer<br/>Chuyển sang chế độ<br/>model.eval]
+        I1 --> I2
+    end
+    
+    subgraph Phase1["GIAI ĐOẠN 1: INPUT & TIỀN XỬ LÝ"]
+        direction TB
+        P1["Dữ liệu đầu vào xử lý<br/>'Rất vui', 'hôm_nay'"]
+        P2["Bước 2: Tiền xử lý model.py<br/>Chuẩn hóa lowercase, map<br/>biến thể<br/>-Tokenize underthesea"]
+        P3["Input văn bản thô<br/>'Rất vui hôm nay'"]
+        P4[Bắt đầu quy trình xử lý<br/>phân tích]
+        
+        P4 --> P3
+        P3 --> P2
+        P2 --> P1
+    end
+    
+    subgraph Phase2["GIAI ĐOẠN 2: SUY LUẬN"]
+        direction TB
+        S1["Bước 3: Mã hóa & Suy luận<br/>Tokenizer.encode Chuyển<br/>sang Tensor<br/>-Đưa vào Model + Nhận"]
+        S2["Kết quả thô<br/>Logits / Softmax<br/>Ví dụ: 0.1, 0.8, 0.1"]
+        
+        S1 --> S2
+    end
+    
+    subgraph Phase3["GIAI ĐOẠN 3: OUTPUT & HẬU XỬ LÝ"]
+        direction TB
+        H1["Bước 4: Hậu xử lý model.py<br/>Lấy max_score + max_idx<br/>max_idx = 1"]
+        H2["Logic: Kiểm tra max_Score < 0.5<br/>-Map idx sang phân loại<br/>POSITIVE"]
+        H3[Bước 5: Hợp nhất model<br/>Trả Dict kết quả<br/>Trả về cho App.py]
+        H4["Output Kết quả cuối cùng<br/>text: 'Rất vui hôm nay'<br/>sentiment: 'POSITIVE'"]
+        
+        H1 --> H2
+        H2 --> H3
+        H3 --> H4
+    end
+    
+    End([KẾT THÚC])
+    
+    Start --> Init
+    Init --> Phase1
+    Phase1 --> Phase2
+    Phase2 --> Phase3
+    Phase3 --> End
+    
+    style Start fill:#4FC3F7,stroke:#0288D1,stroke-width:3px,color:#000
+    style Init fill:#81C784,stroke:#388E3C,stroke-width:2px,color:#000
+    style Phase1 fill:#FFD54F,stroke:#F57C00,stroke-width:2px,color:#000
+    style Phase2 fill:#BA68C8,stroke:#7B1FA2,stroke-width:2px,color:#000
+    style Phase3 fill:#FF8A65,stroke:#D84315,stroke-width:2px,color:#000
+    style End fill:#4FC3F7,stroke:#0288D1,stroke-width:3px,color:#000
+    
+    style I1 fill:#C8E6C9,stroke:#4CAF50,stroke-width:2px
+    style I2 fill:#C8E6C9,stroke:#4CAF50,stroke-width:2px
+    
+    style P1 fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px
+    style P2 fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px
+    style P3 fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px
+    style P4 fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px
+    
+    style S1 fill:#E1BEE7,stroke:#9C27B0,stroke-width:2px
+    style S2 fill:#E1BEE7,stroke:#9C27B0,stroke-width:2px
+    
+    style H1 fill:#FFCCBC,stroke:#FF5722,stroke-width:2px
+    style H2 fill:#FFCCBC,stroke:#FF5722,stroke-width:2px
+    style H3 fill:#FFCCBC,stroke:#FF5722,stroke-width:2px
+    style H4 fill:#FFCCBC,stroke:#FF5722,stroke-width:2px
+
+    4/ code sơ đồ kiến trúc
+graph TB
+    subgraph System["HỆ THỐNG ỨNG DỤNG"]
+        subgraph UI["Khối 1: Giao diện (app.py)<br/>(Streamlit UI & Controller)"]
+            UI1["2. Yêu cầu phân tích<br/>(analyze/text/)"]
+            UI2["3. Trả về kết quả<br/>(sentiment: ...)"]
+            UI3["4. Yêu cầu lưu trữ<br/>(add_record...)"]
+            UI4["6. Yêu cầu đọc<br/>(get_all_records/)"]
+            UI5["7. Trả về dữ liệu<br/>(records[] / stats)"]
+            UI6["8. Hiển thị kết quả/số liệu"]
+        end
+        
+        subgraph Logic["Khối 2: Lôi NLP (model.py)<br/>(PhoBERT Brain)"]
+            L1["predict(text)"]
+            L2["preprocess(text)"]
+        end
+        
+        subgraph DB["Khối 3: Quản lý DB<br/>(database.py)<br/>(SQLite Services)"]
+            D1["save(record)"]
+            D2["fetch_all()"]
+            D3["get_statistics()"]
+        end
+    end
+    
+    User["👤 Người dùng"]
+    
+    Storage[("5. Ghi/Đọc (SQL)<br/><br/>sentiment_history.db")]
+    
+    User -->|"1. Truyền tác (Nhập lâu/Xem)"| UI1
+    UI1 --> L1
+    L1 -->|"predict result"| UI2
+    UI2 --> UI3
+    UI3 --> D1
+    D1 --> Storage
+    
+    UI4 --> D2
+    D2 --> Storage
+    Storage -->|"records"| UI5
+    UI5 --> UI6
+    UI6 -->|"display"| User
+    
+    L1 -.->|"call"| L2
+    
+    style System fill:#FFFACD,stroke:#DAA520,stroke-width:3px
+    style UI fill:#E6F3FF,stroke:#4A90E2,stroke-width:2px
+    style Logic fill:#D4EDDA,stroke:#28A745,stroke-width:2px
+    style DB fill:#F8D7DA,stroke:#DC3545,stroke-width:2px
+    style User fill:#E6E6FA,stroke:#9370DB,stroke-width:3px
+    style Storage fill:#FFF,stroke:#666,stroke-width:2px
+

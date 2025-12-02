@@ -34,7 +34,7 @@ class SentimentService:
         if len(stripped) < config.MIN_TEXT_LEN:
             raise ValueError("Câu nhập phải có ít nhất 5 ký tự.")
         if len(stripped) > config.MAX_TEXT_LEN:
-            raise ValueError("Câu quá dài, vui lòng rút gọn (<120 ký tự).")
+            raise ValueError("Câu quá dài, vui lòng rút gọn (<50 ký tự).")
         return stripped
 
     def _apply_keyword_rules(self, normalized_ascii: str) -> str | None:

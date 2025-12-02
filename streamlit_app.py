@@ -27,7 +27,7 @@ def render_history():
 
 def render_form():
     st.subheader("📝 Nhập câu tiếng Việt")
-    text = st.text_area("Nhập tối đa 120 ký tự", height=120, key="input-text")
+    text = st.text_area("Nhập tối đa 50 ký tự", height=50, key="input-text")
     classify = st.button("Phân loại cảm xúc", type="primary")
     if not classify:
         return
