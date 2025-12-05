@@ -1,4 +1,4 @@
-"""Utilities for light-weight Vietnamese text preprocessing."""
+
 from __future__ import annotations
 
 import re
@@ -7,8 +7,8 @@ from typing import Callable
 
 try:
     from underthesea import word_tokenize  # type: ignore
-except Exception:  # pragma: no cover - optional dependency
-    word_tokenize = None  # type: ignore
+except Exception:  
+    word_tokenize = None  
 
 _NORMALIZE_MAP = {
     "rat": "rất",
@@ -34,19 +34,21 @@ _NORMALIZE_MAP = {
     "tuyệt": "tuyệt",
     "cam on": "cảm ơn",
     "thik": "thích",
+    "cung": "cũng",
+    "cx": "cũng",
 }
 
 MULTI_SPACE_RE = re.compile(r"\s+")
 
 
 def strip_accents(text: str) -> str:
-    """Return a simplified ASCII representation used for keyword rules."""
+    """Trả về một biểu diễn ASCII đơn giản được sử dụng cho các quy tắc từ khóa."""
     normalized = unicodedata.normalize("NFD", text)
     return "".join(char for char in normalized if unicodedata.category(char) != "Mn")
 
 
 def normalize_text(text: str) -> str:
-    """Basic normalization: lowercase, fix spacing, replace shorthand tokens."""
+    """Chuẩn hóa cơ bản: chuyển thành chữ thường, sửa khoảng trắng, thay thế các từ viết tắt."""
     cleaned = text.strip().lower()
     cleaned = MULTI_SPACE_RE.sub(" ", cleaned)
     ascii_form = strip_accents(cleaned)
@@ -61,7 +63,7 @@ def normalize_text(text: str) -> str:
 
 
 def tokenize(text: str) -> str:
-    """Tokenize Vietnamese sentences when underthesea is available."""
+    """Phân tích câu tiếng Việt."""
     if word_tokenize is None:
         return text
     tokens = word_tokenize(text, format="text")

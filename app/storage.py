@@ -1,4 +1,4 @@
-"""SQLite helper for saving and reading sentiment history."""
+
 from __future__ import annotations
 
 import sqlite3
@@ -57,7 +57,7 @@ def fetch_history(limit: int = HISTORY_LIMIT, path: Path = DB_PATH) -> Iterable[
 
 
 def clear_all_sentiments(path: Path = DB_PATH) -> None:
-    """Delete all sentiment records from the database."""
+    """Xóa tất cả trong database."""
     with get_connection(path) as conn:
         conn.execute("DELETE FROM sentiments")
         conn.commit()

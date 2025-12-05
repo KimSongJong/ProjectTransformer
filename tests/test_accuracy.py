@@ -1,4 +1,4 @@
-"""Regression test to guarantee ≥65% accuracy on curated Vietnamese sentences."""
+
 from __future__ import annotations
 
 from pathlib import Path

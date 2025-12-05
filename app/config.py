@@ -1,4 +1,4 @@
-"""Central configuration for the Vietnamese sentiment project."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -22,8 +22,7 @@ NEGATIVE_KEYWORDS = {
 }
 NEUTRAL_KEYWORDS = {
     "binh thuong", "bình thường", "khong chac", "không chắc", "khong biet", "không biết", 
-    "di hoc", "đi học", "binh an", "chac chan", "chắc chắn",
+    "di hoc", "đi học", "binh an", "chac chan", "chắc chắn","cung duoc", "cũng được","cx được"
 }
 
-# Ensure folders exist when module loads to avoid runtime surprises.
 DATA_DIR.mkdir(parents=True, exist_ok=True)

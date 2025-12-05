@@ -1,4 +1,4 @@
-"""Core application service orchestrating preprocessing, model, and storage."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -22,7 +22,7 @@ class ClassificationResult:
 class SentimentService:
     def __init__(self, preprocessor: Callable[[str], str] | None = None, db_path: Path | None = None) -> None:
         self.preprocess = preprocessor or build_preprocessor()
-        # Sort by length descending to prioritize longer phrases
+        # Sắp xếp từ khóa theo độ dài giảm dần để ưu tiên các từ khóa dài hơn
         self._positive_ascii = sorted([strip_accents(kw) for kw in config.POSITIVE_KEYWORDS], key=len, reverse=True)
         self._negative_ascii = sorted([strip_accents(kw) for kw in config.NEGATIVE_KEYWORDS], key=len, reverse=True)
         self._neutral_ascii = sorted([strip_accents(kw) for kw in config.NEUTRAL_KEYWORDS], key=len, reverse=True)
